@@ -134,8 +134,7 @@ class GamePlayer(object):
 				}
 			},
 			"Do not run": [
-				"Diary_Slim",
-				"Social_Networks"
+				"Diary_Slim"
 			]
 		}
 
@@ -220,6 +219,11 @@ class GamePlayer(object):
 
 		# Get the "Today_Is_Christmas" True or False variable
 		self.Today_Is_Christmas = self.Christmas.Today_Is_Day()
+
+		# ---------- #
+
+		# Import the "Social networks" dictionary from the "Social_Networks" class
+		self.social_networks = self.Social_Networks.social_networks
 
 	def Define_Folders_And_Files(self):
 		# If there is no current year variable inside the self object

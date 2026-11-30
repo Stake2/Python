@@ -268,7 +268,7 @@ class Open_Social_Network(Social_Networks):
 
 			# If the the root "Open" switch is True
 			if social_network["Open"] == True:
-				# Open the social network link using the Open_Method which was previsouly defined, passing the parameters to the method
+				# Open the social network link using the Open_Method which was previsouly defined, passing the "parameters" dictionary to the method
 				self.Open_Method(**parameters)
 
 			# Show information about the opening of the social network link

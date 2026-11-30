@@ -24,9 +24,6 @@ class Register(GamePlayer):
 				"Text": "",
 				"Descriptions": {},
 				"Write description": False
-			},
-			"States": {
-				"Post on the social networks": True
 			}
 		})
 
@@ -44,6 +41,9 @@ class Register(GamePlayer):
 		):
 			# Check the game dates
 			self.Check_Game_Dates()
+
+		# Import some sub-classes
+		self.Import_Sub_Classes()
 
 		# Ask the user if it wants to write a description for the gaming session
 		self.Ask_For_Gaming_Session_Description()
@@ -103,6 +103,37 @@ class Register(GamePlayer):
 
 		# Get the dictionary from the "Play" class with the session and time related keys
 		self.dictionary = self.Play.dictionary
+
+	def Import_Sub_Classes(self):
+		# Import the "importlib" module
+		import importlib
+
+		# Define the sub-classes to be imported
+		sub_classes = [
+			"Social_Networks.Open_Social_Network"
+		]
+
+		# Iterate through the list of sub-classes
+		for class_title in sub_classes:
+			# Define the module title as the sub-class title
+			module_title = class_title
+
+			# If there is a dot in the module title
+			if "." in module_title:
+				# Split the module title to get the actual module title
+				module_title = module_title.split(".")[0]
+
+				# Split the sub-class title to get the actual sub-class title
+				class_title = class_title.split(".")[1]
+
+			# Import the module of the class
+			module = importlib.import_module("." + class_title, module_title)
+
+			# Get the class object inside the module
+			class_object = getattr(module, class_title)
+
+			# Add the class object to the root class
+			setattr(self, class_title, class_object)
 
 	def Ask_For_Gaming_Session_Description(self):
 		# Ask the user if it wants to write a description for the gaming session
@@ -986,43 +1017,49 @@ class Register(GamePlayer):
 			self.dictionary["Entry"]["Diary Slim"]["Dates"] = "\n\n" + self.game["Finished playing text"]
 
 	def Define_Diary_Slim_Text(self):
-		# Define the list of items
+		# Define the text template as "I played the {} game called {} for {}."
+		template = self.language_texts["i_played_the_{}_game_called_{}_for_{}"] + "."
+
+		# Define the list of items to use to format the text template
 		items = [
+			# The lowercase game type in the user language
 			self.dictionary["Type"]["Type"][self.language["Small"]].lower(),
+
+			# The game title in the user language
 			self.game["Titles"]["Language"],
+
+			# The gaming session duration text in the user language
 			self.dictionary["Entry"]["Times"]["Gaming session duration"]["Text"][self.language["Small"]]
 		]
 
-		# Replace the title inside the list of items if the game has sub-games
-		# And the sub-game title is not the game title
+		# If the game has sub-games (like DLCs)
+		# And the sub-game title is not the root game title
 		if (
 			self.game["States"]["Has sub-games"] == True and
 			self.game["Sub-game"]["Title"] != self.game["Title"]
 		):
+			# Then replace the root game title with the sub-game title with the root game title
 			items[1] = self.game["Sub-game"]["With game title"]["Language"]
 
-		# Define the template
-		template = self.language_texts["i_played_the_{}_game_called_{}_for_{}"] + "."
-
-		# Format the template with the items
+		# Format the text template with the list of items to create the Diary Slim text
 		self.dictionary["Entry"]["Diary Slim"]["Text"] = template.format(*items)
 
 		# ---------- #
 
-		# If the user wants to write a description
+		# If the user wrote a description for the gaming session
 		if self.dictionary["Entry"]["Diary Slim"]["Write description"] == True:
-			# Add the session description to the "Diary Slim" text
+			# Then add the session description to the Diary Slim text
 			self.dictionary["Entry"]["Diary Slim"]["Text"] += "\n\n" + self.dictionary["Entry"]["Diary Slim"]["Descriptions"][self.language["Small"]]["string"]
 
 		# ---------- #
 
-		# Define hashtags to add to the Diary Slim text
+		# Define the first hashtags to add to the Diary Slim text
 		hashtags = "#Stake2 #Brasil #Play_History #Games"
 
 		# Get the game title
 		game_title = self.Get_Game_Title(self.dictionary)
 
-		# Remove accents
+		# Remove accents from the game title using the "Remove_Accents" method of the "Text" utility class
 		game_title = self.Text.Remove_Accents(game_title)
 
 		# Remove spaces
@@ -1031,16 +1068,30 @@ class Register(GamePlayer):
 		# Remove special characters
 		game_title = self.Text.Remove_Special_Characters(game_title)
 
-		# Add the game title as a hashtag
+		# Add the local game title as a hashtag
 		hashtags += " #" + game_title
 
+		# Add the hashtags to the "Diary Slim" dictionary
+		self.dictionary["Entry"]["Diary Slim"]["Hashtags"] = hashtags
+
 		# Add the hashtags to the Diary Slim text with two line breaks at the beginning
-		self.dictionary["Entry"]["Diary Slim"]["Text"] += "\n\n" + hashtags
+		self.dictionary["Entry"]["Diary Slim"]["Text"] += "\n\n" + self.dictionary["Entry"]["Diary Slim"]["Hashtags"]
+
+		# Add the finished playing time to the Diary Slim "Time" key
+		self.dictionary["Entry"]["Diary Slim"]["Time"] = self.dictionary["Entry"]["Times"]["Finished playing"]["Formats"]["HH:MM DD/MM/YYYY"]
+
+		# Create the "Post text" dictionary
+		self.dictionary["Entry"]["Diary Slim"]["Post text"] = {
+			# The normal post text with hashtags
+			"Normal": self.dictionary["Entry"]["Diary Slim"]["Time"] + ":\n" + \
+			self.dictionary["Entry"]["Diary Slim"]["Text"]
+		}
 
 		# ---------- #
 
-		# If there are dates, add them to the Diary Slim text
+		# If the "Dates" key is inside the Diary Slim dictionary
 		if "Dates" in self.dictionary["Entry"]["Diary Slim"]:
+			# Then add the dates to the Diary Slim text
 			self.dictionary["Entry"]["Diary Slim"]["Text"] += self.dictionary["Entry"]["Diary Slim"]["Dates"]
 
 		# ---------- #
@@ -1089,11 +1140,106 @@ class Register(GamePlayer):
 
 		# ---------- #
 
-		# Add the finished playing time to the Diary Slim "Time" key
-		self.dictionary["Entry"]["Diary Slim"]["Time"] = self.dictionary["Entry"]["Times"]["Finished playing"]["Formats"]["HH:MM DD/MM/YYYY"]
+		# Create a shortcut to the Diary Slim text
+		diary_slim_text = self.dictionary["Entry"]["Diary Slim"]["Text"]
+
+		# Remove the memory date text
+		diary_slim_text = diary_slim_text.replace("\n\n" + self.dictionary["Entry"]["Diary Slim"]["Memory date text"], "")
+
+		# Add the memory date text again at the end
+		diary_slim_text += "\n\n" + \
+		self.dictionary["Entry"]["Diary Slim"]["Memory date text"]
+
+		# Update the root Diary Slim text to be the local one
+		self.dictionary["Entry"]["Diary Slim"]["Text"] = diary_slim_text
+
+		# Define the "With states and memory date" version of the post text 
+		self.dictionary["Entry"]["Diary Slim"]["Post text"]["With states and memory date"] = self.dictionary["Entry"]["Diary Slim"]["Time"] + ":\n" + \
+		self.dictionary["Entry"]["Diary Slim"]["Text"]
+
+	def Remove_Hashtags(self, post_text):
+		# Remove the two line breaks and the hashtags from the post text
+		post_text = post_text.replace("\n\n" + self.dictionary["Entry"]["Diary Slim"]["Hashtags"], "")
+
+		# Return the post text
+		return post_text
 
 	def Post_On_The_Social_Networks(self):
-		# Define the local "Social networks" dictionary
+		# Define the local list of social networks
+		social_networks = [
+			"Twitter",
+			"Bluesky",
+			"Threads",
+			"Facebook",
+			"WhatsApp",
+			"Instagram",
+			"Facebook",
+			"Discord"
+		]
+
+		# ---------- #
+
+		# Define the gaming session cover text "the cover of the gaming session of the game"
+		gaming_session_cover_text = self.language_texts["the_cover_of_the_gaming_session_of_the_game"]
+
+		# Define the text template as the "I posted the text of the played game" text template
+		text_template = self.language_texts["i_posted_the_text_of_the_played_game, type: template"] + "."
+
+		# Format the text template with the gaming session cover text to create the posted text
+		posted_text = text_template.format(gaming_session_cover_text)
+
+		# Add the "I made a tweet on {}" text template to the posted text
+		posted_text += "\n" + self.Language.language_texts["i_made_a_tweet_on_{}, type: template"] + "."
+
+		# Format the posted text with the list of social networks
+		posted_text = posted_text.format(*social_networks)
+
+		# Create a shortcut to the Diary Slim text
+		diary_slim_text = self.dictionary["Entry"]["Diary Slim"]["Text"]
+
+		# Remove the memory date text
+		diary_slim_text = diary_slim_text.replace("\n\n" + self.dictionary["Entry"]["Diary Slim"]["Memory date text"], "")
+
+		# Add the "Posted on the social networks" text
+		diary_slim_text += "\n\n" + \
+		posted_text
+
+		# Add the memory date text again with two line breaks in the beginning
+		diary_slim_text += "\n\n" + \
+		self.dictionary["Entry"]["Diary Slim"]["Memory date text"]
+
+		# Update the root Diary Slim text to be the local one
+		self.dictionary["Entry"]["Diary Slim"]["Text"] = diary_slim_text
+
+		# ---------- #
+
+		# Show a five dash space separator
+		print()
+		print(self.separators["5"])
+
+		# Copy the finished playing time to the clipboard
+		self.Text.Copy(self.dictionary["Entry"]["Diary Slim"]["Time"])
+
+		# Define the text to use to ask the to press Enter when they finish rendering the gaming session cover on Photoshop
+		input_text = self.Language.language_texts["press_enter_when_you_finish_rendering_{}_on_photoshop"]
+
+		# Format it with the gaming session cover text
+		input_text = input_text.format(gaming_session_cover_text)
+
+		# If the "Testing" switch is False
+		if self.switches["Testing"] == False:
+			# Ask for the user input using the defined input text
+			self.Input.Type(input_text)
+
+		# If the "Testing" switch is True
+		if self.switches["Testing"] == True:
+			# Show the text
+			print()
+			print(input_text + ":")
+
+		# ---------- #
+
+		# Update the local social networks dictionary to add more lists and the "Dictionary"
 		social_networks = {
 			"List": [
 				"Twitter",
@@ -1102,128 +1248,185 @@ class Register(GamePlayer):
 				"Facebook",
 				"WhatsApp",
 				"Instagram",
-				"Facebook",
 				"Discord"
 			],
-			"Item text": "",
-			"Text template": ""
+			"Do not open": [
+				"Instagram"
+			],
+			"Do not copy post text": [
+				"Instagram"
+			],
+			"Use full post text": [
+				"Discord"
+			],
+			"Without hashtags": [
+				"WhatsApp",
+				"Discord"
+			],
+			"Dictionary": {}
 		}
 
-		# ---------- #
+		# Iterate through the local list of social networks to get their dictionaries from the root "social networks" dictionary
+		for key in social_networks["List"]:
+			social_networks["Dictionary"][key] = self.social_networks["Dictionary"][key]
 
-		# Define the item text as "the cover of the gaming session of the game"
-		social_networks["Item text"] = self.language_texts["the_cover_of_the_gaming_session_of_the_game"]
+		# Define a local social network number
+		social_network_number = 1
 
-		# ---------- #
+		# Define a local total social networks number
+		total_social_networks_number = len(social_networks["List"])
 
-		# Define the "Text template" key as the "I posted the text of the played game" text template
-		social_networks["Text template"] = self.language_texts["i_posted_the_text_of_the_played_game, type: template"] + "."
-
-		# Format the text template with the item text to create the posted text
-		social_networks["Posted text"] = social_networks["Text template"].format(social_networks["Item text"])
-
-		# Add the "I made a tweet on {}" text template to the posted text
-		social_networks["Posted text"] += "\n" + self.Language.language_texts["i_made_a_tweet_on_{}, type: template"] + "."
-
-		# Format the text template with the list of social networks
-		social_networks["Posted text"] = social_networks["Posted text"].format(*social_networks["List"])
-
-		# Add the text to the Diary Slim "Posted on the social networks text" key
-		self.dictionary["Entry"]["Diary Slim"]["Posted on the social networks text"] = social_networks["Posted text"]
-
-		# ---------- #
-
-		# If the "Post on the social networks" state is True
-		if self.dictionary["Entry"]["States"]["Post on the social networks"] == True:
+		# Iterate through the list of social networks
+		for social_network in social_networks["List"]:
 			# Show a five dash space separator
 			print()
 			print(self.separators["5"])
 
-			# Create a shortcut to the Diary Slim time
-			diary_slim_text = self.dictionary["Entry"]["Diary Slim"]["Time"] + ":" + "\n"
-
-			# Add the Diary Slim time
-			diary_slim_text += self.dictionary["Entry"]["Diary Slim"]["Text"]
-
-			# Show the full local Diary Slim text
+			# Show the "Social network number" text and the "[Current number]/[Total number]" numbers
 			print()
-			print(diary_slim_text)
+			print(self.Language.language_texts["social_network_number"] + ":")
+			print("\t" + "[" + str(social_network_number) + "/" + str(total_social_networks_number) + "]")
+
+			# Show the "Social network" text and the social network name
 			print()
-			print(self.separators["5"])
+			print(self.Language.language_texts["social_network"] + ":")
+			print("\t" + social_network)
 
-			# Define the text to use to ask the to press Enter when they finish rendering the game cover on Photoshop
-			input_text = self.Language.language_texts["press_enter_when_you_finish_rendering_{}_on_photoshop"]
-
-			# Format it with the game cover text
-			input_text = input_text.format(social_networks["Item text"])
-
-			# If the "Testing" switch is False
-			if self.switches["Testing"] == False:
-				# Ask for the user input using the defined input text
-				self.Input.Type(input_text)
-
-			# If the "Testing" switch is True
-			if self.switches["Testing"] == True:
-				# Show the text
-				print()
-				print(input_text + ":")
-
-			# Show a five dash space separator
+			# Show the "List of social networks" text
 			print()
-			print(self.separators["5"])
+			print(self.Language.language_texts["list_of_social_networks"] + ":")
 
-			# Remove the memory date text from the local Diary Slim text
-			diary_slim_text = diary_slim_text.replace("\n\n" + self.dictionary["Entry"]["Diary Slim"]["Memory date text"], "")
+			# Define a local number
+			number = 1
 
-			# If the "States text" key is inside the "Diary Slim" dictionary
-			if "States text" in self.dictionary["Entry"]["Diary Slim"]:
-				# Remove the states text
-				diary_slim_text = diary_slim_text.replace(self.dictionary["Entry"]["Diary Slim"]["States text"], "")
+			# Iterate through the list of social networks
+			for local_social_network in social_networks["List"]:
+				# Define the text template as "{}. {}"
+				text_template = "{}. {}"
 
-			# Copy the local Diary Slim text
-			self.Text.Copy(diary_slim_text)
+				# If the local social network is the root one
+				if local_social_network == social_network:
+					# Change the text template to be "> {}. [{}]"
+					text_template = "> {}. [{}]"
 
-			# Show a space separator
-			print()
+				# Format the text template with the local number and social network name
+				text = text_template.format(str(number), local_social_network)
 
-			# Define the local "Social networks" dictionary
-			social_networks = {
+				# Show a tab and the text
+				print("\t" + text)
+
+				# Add one to the local number
+				number += 1
+
+			# Define the social networks dictionary to use in the "Open_Social_Network" sub-class imported from the "Social_Networks" module
+			dictionary = {
+				# The list of social networks to open
 				"List": [
-					"Twitter",
-					"Bluesky",
-					"Threads",
-					"Facebook",
-					"WhatsApp",
-					"Instagram",
-					"Discord"
+					social_network
 				],
-				"Do not open": [
-					"Twitter",
-					"Bluesky",
-					"Threads",
-					"Facebook",
-					"WhatsApp",
-					"Instagram",
-					"Discord"
-				],
-				"Custom links": {
-					# Define the custom link for Discord as the "#play-history" channel on my Discord server
-					"Discord": "https://discord.com/channels/311004778777935872/1126797917693427762"
-				},
-				"Input text": ""
+
+				# The custom browsers for some social networks
+				"Custom browsers": {},
+
+				# The input text for the social network
+				"Input text": {},
+
+				# Define the list of social networks to not open
+				"Do not open": [],
+
+				# Deactivate the first separator
+				"States": {
+					"First separator": False
+				}
 			}
 
-			# Define the input text as to be about when the user finishes posting the status and [] on the current social network
-			input_text = self.Language.language_texts["press_enter_when_you_finish_posting_the_status_and_the_[], type: long"]
+			# If the social network is "WhatsApp"
+			if social_network == "WhatsApp":
+				# Define the custom browser for WhatsApp as "Google Chrome"
+				dictionary["Custom browsers"][social_network] = "Google Chrome"
 
-			# Replace the "[]" format string with the "the cover of the played game" text
-			input_text = input_text.replace("[]", self.language_texts["the_cover_of_the_played_game"])
+			# If the social network is not "WhatsApp"
+			if social_network != "WhatsApp":
+				# Remove the "Custom browsers" dictionary
+				dictionary.pop("Custom browsers")
+
+			# If the social network is inside the list of social networks to not open
+			if social_network in social_networks["Do not open"]:
+				# Add it to the "Do not open" list of the local dictionary
+				dictionary["Do not open"].append(social_network)
+
+			# ----- #
+
+			# Create a local copy of the normal post text
+			post_text = self.dictionary["Entry"]["Diary Slim"]["Post text"]["Normal"]
+
+			# If the social network is inside the list of social networks that use the full post text
+			if social_network in social_networks["Use full post text"]:
+				# Then define the local post text as the "With states and memory date" version of the post text
+				post_text = self.dictionary["Entry"]["Diary Slim"]["Post text"]["With states and memory date"]
+
+			# If the social network is inside the list of social networks without hashtags
+			if social_network in social_networks["Without hashtags"]:
+				# Remove the hashtags from the post text
+				post_text = self.Remove_Hashtags(post_text)
+
+			# If the social network is "Discord"
+			if social_network == "Discord":
+				# Add the "@Updates" role to the post text
+				post_text += "\n\n" + "<@&1172626527175848086>"
+
+			# If the social network is not inside the list of social networks to not copy the post text
+			if social_network not in social_networks["Do not copy post text"]:
+				# Then copy the post text
+				self.Text.Copy(post_text)
+
+			# ----- #
+
+			# Define the input text as to be about when the user finishes posting the [1] and [2] on the current social network
+			input_text = self.Language.language_texts["press_enter_when_you_finish_posting_the_[1]_and_the_[2], type: long"]
+
+			# Replace the "[1]" format string with the "status" text
+			input_text = input_text.replace("[1]", self.Language.language_texts["status"])
+
+			# Replace the "[2]" format string with the gaming session cover text
+			input_text = input_text.replace("[2]", gaming_session_cover_text)
 
 			# Define the input text for the social network inside the local social networks dictionary
-			social_networks["Input text"] = input_text
+			dictionary["Input text"] = input_text
 
-			# Open the links of the social networks one by one for the user to post about the watched media on the social networks
-			self.Social_Networks.Open_Social_Network(social_networks)
+			# ----- #
+
+			# Open the current social network with its custom browser
+			self.Open_Social_Network(dictionary)
+
+			# ----- #
+
+			# If the social network is "WhatsApp"
+			if social_network == "WhatsApp":
+				# Create a copy of the root Diary Slim post text
+				post_text = self.dictionary["Entry"]["Diary Slim"]["Post text"]["Normal"]
+
+				# Copy the Diary Slim post text with the hashtags to the clipboard
+				self.Text.Copy(post_text)
+
+				# Define the input text as "Press Enter when you finish sending the post text with the hashtags to the group on" [social network]
+				input_text = self.Language.language_texts["press_enter_when_you_finish_sending_the_post_text_with_the_hashtags_to_the_group_on"] + " " + "[" + social_network + "]"
+
+				# If the "Testing" switch is False
+				if self.switches["Testing"] == False:
+					# Ask for the user input after they finish sending the post text to the social network
+					self.Input.Type(input_text)
+
+				# If the "Testing" switch is True
+				if self.switches["Testing"] == True:
+					# Show the input text
+					print()
+					print(input_text + ":")
+
+			# ----- #
+
+			# Add one to the "social network number"
+			social_network_number += 1
 
 		# Show a five dash space separator
 		print()
@@ -1231,25 +1434,6 @@ class Register(GamePlayer):
 		print()
 
 	def Write_On_Diary_Slim(self):
-		# If the user posted about the gaming session on the social networks
-		if self.dictionary["Entry"]["States"]["Post on the social networks"] == True:
-			# Create a shortcut to the Diary Slim text
-			diary_slim_text = self.dictionary["Entry"]["Diary Slim"]["Text"]
-
-			# Remove the memory date text
-			diary_slim_text = diary_slim_text.replace("\n\n" + self.dictionary["Entry"]["Diary Slim"]["Memory date text"], "")
-
-			# Add the "Posted on the social networks" text
-			diary_slim_text += "\n\n" + \
-			self.dictionary["Entry"]["Diary Slim"]["Posted on the social networks text"]
-
-			# Add the memory date text again with two line breaks in the beginning
-			diary_slim_text += "\n\n" + \
-			self.dictionary["Entry"]["Diary Slim"]["Memory date text"]
-
-			# Update the root text to be the local one
-			self.dictionary["Entry"]["Diary Slim"]["Text"] = diary_slim_text
-
 		# Define the "Write on Diary Slim" dictionary
 		dictionary = {
 			# The text to be written in the user language

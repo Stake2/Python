@@ -26,8 +26,7 @@ class Register(Watch_History):
 					"Media item": ""
 				},
 				"Hashtags": ""
-			},
-			"States": {}
+			}
 		})
 
 		# Define the media variable to make typing the media dictionary easier
@@ -1682,7 +1681,7 @@ class Register(Watch_History):
 		# Get the media title
 		media_title = self.Define_Media_Title()
 
-		# Remove accents
+		# Remove accents from the media title using the "Remove_Accents" method of the "Text" utility class
 		media_title = self.Text.Remove_Accents(media_title)
 
 		# Remove spaces
@@ -1691,7 +1690,7 @@ class Register(Watch_History):
 		# Remove special characters
 		media_title = self.Text.Remove_Special_Characters(media_title)
 
-		# Add the media title as a hashtag
+		# Add the local media title as a hashtag
 		hashtags += " #" + media_title
 
 		# Add the hashtags to the "Diary Slim" dictionary
@@ -1770,6 +1769,8 @@ class Register(Watch_History):
 			# Add the local states text to the Diary Slim text
 			self.dictionary["Entry"]["Diary Slim"]["Text"] += states_text
 
+		# ---------- #
+
 		# Create a shortcut to the Diary Slim text
 		diary_slim_text = self.dictionary["Entry"]["Diary Slim"]["Text"]
 
@@ -1822,8 +1823,6 @@ class Register(Watch_History):
 			# Replace the "episode" text in the media cover text with the "video" text
 			media_cover_text = media_cover_text.replace(self.language_texts["episode"], self.Language.language_texts["video, title()"].lower())
 
-		# ---------- #
-
 		# Define the text template as the "I posted the watched text" text template
 		text_template = self.language_texts["i_posted_the_watched_text, type: template"] + "."
 
@@ -1859,7 +1858,7 @@ class Register(Watch_History):
 		print()
 		print(self.separators["5"])
 
-		# Copy the finished watching time
+		# Copy the finished watching time to the clipboard
 		self.Text.Copy(self.dictionary["Entry"]["Diary Slim"]["Time"])
 
 		# Define the text to use to ask the to press Enter when they finish rendering the media cover on Photoshop
@@ -2038,7 +2037,7 @@ class Register(Watch_History):
 
 			# ----- #
 
-			# Open the social network with its custom browser
+			# Open the current social network with its custom browser
 			self.Open_Social_Network(dictionary)
 
 			# ----- #
@@ -2048,7 +2047,7 @@ class Register(Watch_History):
 				# Create a copy of the root Diary Slim post text
 				post_text = self.dictionary["Entry"]["Diary Slim"]["Post text"]["Normal"]
 
-				# Copy the Diary Slim post text with the hashtags
+				# Copy the Diary Slim post text with the hashtags to the clipboard
 				self.Text.Copy(post_text)
 
 				# Define the input text as "Press Enter when you finish sending the post text with the hashtags to the group on" [social network]
