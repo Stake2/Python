@@ -179,7 +179,7 @@ class Post(Stories):
 			stories_list.remove(self.story["Title"])
 
 			# Ask the user to select another story to post its chapters
-			self.Select_Story(stories_list = self.stories_list)
+			self.Select_Story(stories_list = stories_list)
 
 			# Check if the selected story has chapters to post
 			self.Check_Story_Chapters()
@@ -271,10 +271,17 @@ class Post(Stories):
 
 		# Define the parameters dictionary to use inside the "Select" method of the "Input" utility module
 		parameters = {
-			"options": self.posting["Posting modes"]["List"], # The list of posting modes
-			"language_options": [], # The empty list of language posting modes
-			"show_text": self.language_texts["posting_modes"], # The "Posting modes" text in the user language
-			"select_text": self.language_texts["select_a_posting_mode"] # The "Select a posting mode" text in the user language
+			# The list of posting modes
+			"options": self.posting["Posting modes"]["List"],
+
+			# The empty list of language posting modes
+			"language_options": [],
+
+			# The "Posting modes" text in the user language
+			"show_text": self.language_texts["posting_modes"],
+
+			# The "Select a posting mode" text in the user language
+			"select_text": self.language_texts["select_a_posting_mode"]
 		}
 
 		# ---------- #
@@ -1122,7 +1129,8 @@ class Post(Stories):
 				"Instagram"
 			],
 			"Without hashtags": [
-				"WhatsApp"
+				"WhatsApp",
+				"Discord"
 			],
 			"Dictionary": {}
 		}
@@ -1157,8 +1165,8 @@ class Post(Stories):
 			print()
 			print(self.Language.language_texts["list_of_social_networks"] + ":")
 
-			# Define a local secondary social network number
-			secondary_social_network_number = 1
+			# Define a local number
+			number = 1
 
 			# Iterate through the list of social networks
 			for local_social_network in social_networks["List"]:
@@ -1170,16 +1178,14 @@ class Post(Stories):
 					# Change the text template to be "> {}. [{}]"
 					text_template = "> {}. [{}]"
 
-				# Format the text template with the secondary social network number and name
-				text = text_template.format(str(secondary_social_network_number), local_social_network)
+				# Format the text template with the local number and social network name
+				text = text_template.format(str(number), local_social_network)
 
 				# Show a tab and the text
 				print("\t" + text)
 
-				# Add one to the secondary social network number
-				secondary_social_network_number += 1
-
-			# Show the "List of social networks"
+				# Add one to the local number
+				number += 1
 
 			# Define the social networks dictionary to use in the "Open_Social_Network" sub-class imported from the "Social_Networks" module
 			dictionary = {
@@ -1188,8 +1194,8 @@ class Post(Stories):
 					social_network
 				],
 
-				# The custom links for some social networks
-				"Custom links": {},
+				# The custom browsers for some social networks
+				"Custom browsers": {},
 
 				# Define the list of social networks to not open
 				"Do not open": [],
@@ -1200,15 +1206,15 @@ class Post(Stories):
 				}
 			}
 
-			# If the social network is "Discord"
-			if social_network == "Discord":
-				# Define the custom link for Discord as the "#stories" channel on my Discord server
-				dictionary["Custom links"][social_network] = "https://discord.com/channels/311004778777935872/1041558273708540065"
+			# If the social network is "WhatsApp"
+			if social_network == "WhatsApp":
+				# Define the custom browser for WhatsApp as "Google Chrome"
+				dictionary["Custom browsers"][social_network] = "Google Chrome"
 
-			# If the social network is not "Discord"
-			if social_network != "Discord":
-				# Remove the "Custom links" dictionary
-				dictionary.pop("Custom links")
+			# If the social network is not "WhatsApp"
+			if social_network != "WhatsApp":
+				# Remove the "Custom browsers" dictionary
+				dictionary.pop("Custom browsers")
 
 			# If the social network is inside the list of social networks to not open
 			if social_network in social_networks["Do not open"]:
@@ -1217,7 +1223,7 @@ class Post(Stories):
 
 			# ----- #
 
-			# Open the social network with its custom link
+			# Open the social network with its custom browser
 			self.Open_Social_Network(dictionary)
 
 			# ----- #
@@ -1229,7 +1235,7 @@ class Post(Stories):
 
 			# ----- #
 
-			# Create a shortcut to the root post text
+			# Create a copy of the root post text
 			post_text = self.chapter["Posting"]["Texts"]["Website"]
 
 			# If the social network is inside the list of social networks without hashtags
@@ -1239,9 +1245,6 @@ class Post(Stories):
 
 			# If the social network is "Discord"
 			if social_network == "Discord":
-				# Remove the hashtags of the post text
-				post_text = self.Remove_Hashtags(post_text)
-
 				# Remove the "Read it here" text
 				post_text = post_text.replace(self.chapter["Posting"]["Read it here"] + "\n\n", "")
 
@@ -1284,8 +1287,17 @@ class Post(Stories):
 			# Copy the post text
 			self.Text.Copy(post_text)
 
-			# Define the input text as "Press Enter when you finish posting the chapter and its cover on" [social network]
-			input_text = self.language_texts["press_enter_when_you_finish_posting_the_chapter_and_its_cover_on"] + " " + "[" + social_network + "]"
+			# Define the input text as to be about when the user finishes posting the [1] and [2] on the current social network
+			input_text = self.Language.language_texts["press_enter_when_you_finish_posting_the_[1]_and_the_[2], type: long"]
+
+			# Replace the "[1]" format string with the "chapter" text
+			input_text = input_text.replace("[1]", self.Language.language_texts["chapter"])
+
+			# Replace the "[2]" format string with the "its cover" text
+			input_text = input_text.replace("[2]", self.Language.language_texts["its_cover"])
+
+			# Format the "{social_network}" format string with the social network
+			input_text = input_text.replace("{social_network}", social_network)
 
 			# If the "Testing" switch is False
 			if self.switches["Testing"] == False:
@@ -1343,7 +1355,7 @@ class Post(Stories):
 
 			# If the social network is "WhatsApp"
 			if social_network == "WhatsApp":
-				# Create a shortcut to the root post text
+				# Create a copy of the root post text
 				post_text = self.chapter["Posting"]["Texts"]["Website"]
 
 				# Get the hashtags
@@ -1371,7 +1383,7 @@ class Post(Stories):
 				self.Text.Copy(post_text)
 
 				# Define the input text as "Press Enter when you finish sending the post text with the hashtags to the group on" [social network]
-				input_text = self.language_texts["press_enter_when_you_finish_sending_the_post_text_with_the_hashtags_to_the_group_on"] + " " + "[" + social_network + "]"
+				input_text = self.Language.language_texts["press_enter_when_you_finish_sending_the_post_text_with_the_hashtags_to_the_group_on"] + " " + "[" + social_network + "]"
 
 				# If the "Testing" switch is False
 				if self.switches["Testing"] == False:

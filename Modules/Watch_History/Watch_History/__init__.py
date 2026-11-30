@@ -137,8 +137,7 @@ class Watch_History(object):
 				}
 			},
 			"Do not run": [
-				"Diary_Slim",
-				"Social_Networks"
+				"Diary_Slim"
 			]
 		}
 
@@ -245,6 +244,11 @@ class Watch_History(object):
 
 		# Get the "Today_Is_Christmas" True or False variable
 		self.Today_Is_Christmas = self.Christmas.Today_Is_Day()
+
+		# ---------- #
+
+		# Import the "Social networks" dictionary from the "Social_Networks" class
+		self.social_networks = self.Social_Networks.social_networks
 
 	def Define_Folders_And_Files(self):
 		# If there is no current year variable inside the self object
@@ -1932,7 +1936,7 @@ class Watch_History(object):
 					# Define the key to get the media title
 					local_title_key = "Original"
 
-					if "Romanized" in titles:
+					if "Romanized" in item_titles:
 						local_title_key = "Romanized"
 
 					# Create a local titles dictionary for the media item
@@ -2293,13 +2297,15 @@ class Watch_History(object):
 								# Define the media title key as the media item title
 								media_title_key = media_item_title
 
-							# If the original key is not None (it was found)
-							# And the current media item title is not the watched title
-							# And the current media item title is inside the copy of the statistics dictionary
+							# If the original key is not None
+							# And the current media item is not the root media or media item that was watched
+							# And the media item title (with the media title) is inside the copy of the statistics dictionary
+							# Or the list of found media items is not empty
 							if (
 								original_key != None and
 								item_title != watched_title and
-								media_item_title in statistics_copy
+								media_item_title in statistics_copy or
+								found_media_items != []
 							):
 								# Define the key-value as the new key and new value
 								key_value = {
@@ -2318,8 +2324,9 @@ class Watch_History(object):
 								# Adds the the media dictionary to the end of the statistics dictionary
 								media_type_dictionary["Dictionary"][new_key] = new_value
 
-						# If the media key is not a number
-						# And the "Dictionary" key is inside the media dictionary
+						# If the new key is inside the media type dictionary
+						# And its value is not an integer
+						# And the "Dictionary" key is inside the new key dictionary
 						if (
 							new_key in media_type_dictionary["Dictionary"] and
 							isinstance(media_type_dictionary["Dictionary"][new_key], int) == False and
@@ -2375,7 +2382,8 @@ class Watch_History(object):
 							# Remove the key
 							media_type_dictionary["Dictionary"].pop(media_item_title)
 
-					# If the media key is not a number
+					# If the new key is inside the media type dictionary
+					# And its value is not a number
 					# And the "Dictionary" key is inside the media dictionary
 					if (
 						new_key in media_type_dictionary["Dictionary"] and
@@ -2385,10 +2393,20 @@ class Watch_History(object):
 						# Reset the total number to be zero
 						media_type_dictionary["Dictionary"][new_key]["Total"] = 0
 
-						# Iterate through the keys inside the root media dictionary
-						for media_number in media_type_dictionary["Dictionary"][new_key]["Dictionary"].values():
-							# Add the media number to the total number of times the root media was played
-							media_type_dictionary["Dictionary"][new_key]["Total"] += media_number
+						# Create a copy of the keys and media numbers of the dictionary
+						items = deepcopy(media_type_dictionary["Dictionary"][new_key]["Dictionary"]).items()
+
+						# Iterate through the keys and numbers
+						for key, media_number in items:
+							# If the media number is not zero
+							if media_number != 0:
+								# Add the media number to the total number of times the root media was watched
+								media_type_dictionary["Dictionary"][new_key]["Total"] += media_number
+
+							# If the media number is zero
+							if media_number == 0:
+								# Remove it
+								media_type_dictionary["Dictionary"][new_key]["Dictionary"].pop(key)
 
 			# ---------- #
 

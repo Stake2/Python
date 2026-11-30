@@ -361,6 +361,14 @@
 		"en": "Press Enter when you",
 		"pt": "Pressione Enter quando você"
 	},
+	"press_enter_when_you_finish_posting_the_[1]_and_the_[2], type: long": {
+		"pt": "Pressione Enter quando você terminar de postar o [1] e [2] no [{social_network}]",
+		"en": "Press Enter when you finish posting the [1] and [2] on [{social_network}]"
+	},
+	"press_enter_when_you_finish_sending_the_post_text_with_the_hashtags_to_the_group_on": {
+		"en": "Press Enter when you finish sending the post text with the hashtags to the group on",
+		"pt": "Pressione Enter quando você terminar de enviar o texto de postagem com as hashtags para o grupo no"
+	},
 	"multi_selection": {
 		"en": "Multi-selection",
 		"pt": "Seleção múltipla"
@@ -2412,6 +2420,14 @@
 	"render, title()": {
 		"en": "Render",
 		"pt": "Renderização"
+	},
+	"cover": {
+		"en": "cover",
+		"pt": "capa"
+	},
+	"its_cover": {
+		"en": "its cover",
+		"pt": "a sua capa"
 	},
 	"covers, title()": {
 		"en": "Covers",

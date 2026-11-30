@@ -26,7 +26,10 @@ class Meal_Times():
 			"Text": self.language_texts["registered_in"],
 
 			# Define the empty "Reminders" dictionary
-			"Reminders": {}
+			"Reminders": {},
+
+			# Define the root "Play sound" switch
+			"Play sound": False
 		}
 
 		# Define the "Reminders" dictionary
@@ -539,16 +542,6 @@ class Meal_Times():
 		# Ask for input before ending the execution of the class
 		self.Input.Type(self.Language.language_texts["press_enter_when_you_finish_reading_the_information_summary"])
 
-	def Show_Header(self):
-		# Show the module name in the user language
-		print(self.language_texts["Meal_Times"] + ".py" + ":")
-
-		# Show a space
-		print()
-
-		# Open the media player to play a sound file
-		self.Manage_Media_Player(action = "open")
-
 	def Manage_Media_Player(self, action = "open"):
 		# If the media player dictionary is not present inside this class
 		if hasattr(self, "media_player") == False:
@@ -632,6 +625,18 @@ class Meal_Times():
 			# Then close the media player
 			self.System.Close(programs, verbose = False)
 
+	def Show_Header(self):
+		# Show the module name in the user language
+		print(self.language_texts["Meal_Times"] + ".py" + ":")
+
+		# Show a space
+		print()
+
+		# If the root "Play sound" switch is True
+		if self.meal_times["Play sound"] == True:
+			# Open the media player to play a sound file
+			self.Manage_Media_Player(action = "open")
+
 	def Block_Input(self):
 		# Create a shortcut to the "Block input" AutoHotKey script
 		block_input = self.folders["Programming"]["AutoHotKey"]["Block input"]
@@ -670,8 +675,10 @@ class Meal_Times():
 		# (When the user presses "Enter", the user input will be unblocked)
 		self.Input.Type(input_text)
 
-		# Close the media player to stop playing the sound file
-		self.Manage_Media_Player(action = "close")
+		# If the root "Play sound" switch is True
+		if self.meal_times["Play sound"] == True:
+			# Close the media player to stop playing the sound file
+			self.Manage_Media_Player(action = "close")
 
 		# End the execution of the module
 		quit()
@@ -713,8 +720,10 @@ class Meal_Times():
 		# (When the user presses "Enter", the user input will be unblocked)
 		self.Input.Type(input_text)
 
-		# Close the media player to stop playing the sound file
-		self.Manage_Media_Player(action = "close")
+		# If the root "Play sound" switch is True
+		if self.meal_times["Play sound"] == True:
+			# Close the media player to stop playing the sound file
+			self.Manage_Media_Player(action = "close")
 
 		# End the execution of the module
 		quit()

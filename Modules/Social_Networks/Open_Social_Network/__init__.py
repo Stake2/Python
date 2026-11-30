@@ -30,7 +30,7 @@ class Open_Social_Network(Social_Networks):
 			"First separator": True,
 			"One social network": False,
 			"Imported numbers": False,
-			"Imported input text": False
+			"Imported input texts": False
 		}
 
 		# Define the root spaces dictionary
@@ -78,6 +78,7 @@ class Open_Social_Network(Social_Networks):
 				to_import = [
 					"Numbers",
 					"Custom links",
+					"Custom browsers",
 					"Do not open",
 					"Show text",
 					"Input texts",
@@ -88,6 +89,7 @@ class Open_Social_Network(Social_Networks):
 				social_network_keys = [
 					"Numbers",
 					"Custom links",
+					"Custom browsers",
 					"Do not open",
 					"Show text",
 					"Input texts"
@@ -112,10 +114,10 @@ class Open_Social_Network(Social_Networks):
 							# Change the "Imported numbers" state to True
 							self.states["Imported numbers"] = True
 
-						# If the key is "Input text"
-						if key == "Input text":
-							# Change the "Imported input text" state to True
-							self.states["Imported input text"] = True
+						# If the key is "Input text" or "Input texts"
+						if key in ["Input text", "Input texts"]:
+							# Change the "Imported input texts" state to True
+							self.states["Imported input texts"] = True
 
 				# If the "List" of social networks inside the parameter dictionary is not empty
 				if social_networks["List"] != []:
@@ -171,6 +173,9 @@ class Open_Social_Network(Social_Networks):
 			# Update the root "social_network" variable with the dictionary of the current social network
 			self.Select_Social_Network(social_network)
 
+			# Define the local "is link" switch initially as True
+			is_link = True
+
 			# Define the default link to open as the root social network link
 			link_to_open = self.social_network["Information"]["Link"]
 
@@ -207,6 +212,45 @@ class Open_Social_Network(Social_Networks):
 				# Define the link to open as the shortcut of the social network
 				link_to_open = self.social_network["Shortcut"]
 
+				# Change the local "is link" switch to False
+				is_link = False
+
+			# Define the local parameters dictionary as the link to open, the empty browser, and the verbose as False
+			parameters = {
+				"link": link_to_open,
+				"browser": ""
+			}
+
+			# If there is a "Custom browsers" dictionary inside the "Social networks" dictionary of the "Open social networks" dictionary
+			# And the current social network contains a custom browser inside "Custom browsers", use that browser to open the link
+			if (
+				"Custom browsers" in self.open_social_network["Social networks"] and
+				social_network_name in self.open_social_network["Social networks"]["Custom browsers"]
+			):
+				# Then define the custom browser for the current social network
+				parameters["browser"] = self.open_social_network["Social networks"]["Custom browsers"][social_network_name]
+
+			# Define the open method as the "Open_Link" method of the "System" class
+			self.Open_Method = self.System.Open_Link
+
+			# If the local "is link" switch is False
+			if is_link == False:
+				# Change the open method to be the "Open" method of the "System" class
+				self.Open_Method = self.System.Open
+
+				# Update the local parameters dictionary to remove the "browser" key and change the "link" key to "item"
+				parameters = {
+					"item": link_to_open
+				}
+
+			# Define the "verbose" parameter initially as False
+			parameters["verbose"] = False
+
+			# If the "Verbose" switch is True
+			if self.switches["Verbose"] == True:
+				# Then change the "verbose" parameter to True
+				parameters["verbose"] = True
+
 			# Define the root link to open as the local one
 			self.social_network["Link to open"] = link_to_open
 
@@ -224,8 +268,8 @@ class Open_Social_Network(Social_Networks):
 
 			# If the the root "Open" switch is True
 			if social_network["Open"] == True:
-				# Open the social network link
-				self.System.Open(link_to_open, verbose = False)
+				# Open the social network link using the Open_Method which was previsouly defined, passing the parameters to the method
+				self.Open_Method(**parameters)
 
 			# Show information about the opening of the social network link
 			self.Show_Information(social_network_name, social_network)
@@ -238,10 +282,12 @@ class Open_Social_Network(Social_Networks):
 				self.states["One social network"] == False and
 				social_network_name != self.open_social_network["Social networks"]["List"][-1] or
 				self.states["Imported numbers"] == True or
-				self.states["Imported input text"] == True
+				self.states["Imported input texts"] == True
 			):
-				# Create a shortcut to the input text
-				input_text = self.open_social_network["Input text"]
+				# If the "Input text" key is inside the "open social network" dictionary
+				if "Input text" in self.open_social_network:
+					# Define the local input text as the root one
+					input_text = self.open_social_network["Input text"]
 
 				# If the "Input texts" key is inside the root "Social networks" dictionary
 				# And the social network name is inside that dictionary

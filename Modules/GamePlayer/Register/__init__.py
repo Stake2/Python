@@ -1213,8 +1213,14 @@ class Register(GamePlayer):
 				"Input text": ""
 			}
 
-			# Define the input text to be about when the user finishes posting the status and the cover of the played game on the current social network
-			social_networks["Input text"] = self.language_texts["press_enter_when_you_finish_posting_the_status_and_the_cover, type: long"]
+			# Define the input text as to be about when the user finishes posting the status and [] on the current social network
+			input_text = self.Language.language_texts["press_enter_when_you_finish_posting_the_status_and_the_[], type: long"]
+
+			# Replace the "[]" format string with the "the cover of the played game" text
+			input_text = input_text.replace("[]", self.language_texts["the_cover_of_the_played_game"])
+
+			# Define the input text for the social network inside the local social networks dictionary
+			social_networks["Input text"] = input_text
 
 			# Open the links of the social networks one by one for the user to post about the watched media on the social networks
 			self.Social_Networks.Open_Social_Network(social_networks)

@@ -171,9 +171,9 @@
 		"pt": "Postei o texto de jogo jogado e {} nas minhas redes sociais",
 		"en": "I posted the text of the played game and {} on my social networks"
 	},
-	"press_enter_when_you_finish_posting_the_status_and_the_cover, type: long": {
-		"pt": "Pressione Enter quando você terminar de postar o status e a capa do jogo jogado no {social_network}",
-		"en": "Press Enter when you finish posting the status and the cover of the played game on {social_network}"
+	"the_cover_of_the_played_game": {
+		"pt": "a capa do jogo jogado",
+		"en": "the cover of the played game"
 	},
 	"the_cover_of_the_gaming_session_of_the_game": {
 		"en": "the cover of the gaming session of the game",

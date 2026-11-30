@@ -491,10 +491,6 @@
 		"pt": "Postei o texto de assistido e {} nas minhas redes sociais",
 		"en": "I posted the watched text and {} on my social networks"
 	},
-	"press_enter_when_you_finish_posting_the_status_and_the_[media_cover], type: long": {
-		"pt": "Pressione Enter quando você terminar de postar o status e [media_cover] no {social_network}",
-		"en": "Press Enter when you finish posting the status and [media_cover] on {social_network}"
-	},
 	"{}_is_{}_that_you_watched_{}": {
 		"pt": "{} é {} que você assistiu {}",
 		"en": "{} is {} that you watched {}"

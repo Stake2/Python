@@ -229,7 +229,7 @@ class System():
 	def Open_Link(self, link, browser = "", verbose = True):
 		# If the "browser" parameter is empty
 		if browser == "":
-			# Then define it as "Mozilla Firefox"
+			# Then define the default browser as "Mozilla Firefox"
 			browser = "Mozilla Firefox"
 
 		# Get the browser dictionary from the system "Browsers" dictionary
@@ -243,8 +243,12 @@ class System():
 		verbose_text += "\n\n" + \
 		"\t" + self.language_texts["using_this_browser"]
 
-		# Show the verbose text with the browser name
-		verbose_text = self.Verbose(verbose_text, browser["Name"], verbose = verbose)
+		# Define the verbose item as the browser name plus the browser file
+		item = browser["Name"] + ":" + "\n" + \
+		"\t" + browser["File"]
+
+		# Show the verbose text with the browser name and link
+		verbose_text = self.Verbose(verbose_text, item, verbose = verbose)
 
 		# If the "Testing" switch is False
 		if self.switches["Testing"] == False:
