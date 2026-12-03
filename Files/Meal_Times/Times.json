@@ -14,8 +14,8 @@
 				"en": "This is the time when you ate"
 			},
 			"Current time": {
-				"Object": "2026-11-30T17:25:48-0300",
-				"Time": "17:25"
+				"Object": "2026-12-03T13:13:15-0300",
+				"Time": "13:13"
 			}
 		},
 		"Can drink water": {
@@ -31,8 +31,8 @@
 				"Quantity": 40
 			},
 			"Current time": {
-				"Object": "2026-11-30T18:05:48-0300",
-				"Time": "18:05"
+				"Object": "2026-12-03T13:53:15-0300",
+				"Time": "13:53"
 			},
 			"Reminder": {
 				"Texts": {
@@ -56,8 +56,8 @@
 				"Quantity": 3
 			},
 			"Current time": {
-				"Object": "2026-11-30T20:25:48-0300",
-				"Time": "20:25"
+				"Object": "2026-12-03T16:13:15-0300",
+				"Time": "16:13"
 			},
 			"Reminder": {
 				"Texts": {

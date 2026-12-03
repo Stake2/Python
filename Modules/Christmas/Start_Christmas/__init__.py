@@ -475,18 +475,18 @@ class Start_Christmas(Christmas):
 				dates[str(number)] = date
 
 			# Define a local "test date" switch
-			test_date = False
+			test_date = True
 
 			# If the local "test date" switch is True
 			if test_date == True:
 				# Select a date manually
-				date = "4"
+				date = "5"
 
 				# Change the today date based on the date number
 				self.start_christmas["Dates"]["Today"] = dates[date]
 
 			# Change the "Completed all steps not done on Christmas days" state to True
-			#self.states["Completed all steps not done on Christmas days"] = True
+			self.states["Completed all steps not done on Christmas days"] = True
 
 		# ---------- #
 
@@ -709,8 +709,8 @@ class Start_Christmas(Christmas):
 			# Format the text template with the current year number to create the show text
 			show_text = text_template.format(self.date["Units"]["Year"]) + "..."
 
-			# Define the text template as "Your Christmas of {} is finished, congratulations!"
-			text_template = self.language_texts["your_christmas_of_{}_is_finished_congratulations"]
+			# Define the text template as "Your Christmas for the year of {} is finished, congratulations!"
+			text_template = self.language_texts["your_christmas_for_the_year_of_{}_is_finished_congratulations"]
 
 			# Format the text template with the current year number to create the finish text
 			self.start_christmas["Finish text"] = text_template.format(self.date["Units"]["Year"])
@@ -824,7 +824,6 @@ class Start_Christmas(Christmas):
 
 		# Get the total number of steps in the local list of steps
 		total_steps_number = len(steps)
-
 
 		# Iterate through the Christmas step numbers and keys inside the local list of steps
 		for step_number, step_key in enumerate(steps, start = 1):

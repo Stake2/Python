@@ -343,7 +343,11 @@ class Christmas():
 		self.christmas["Music players"] = {
 			"Foobar2000": {
 				"Name": "Foobar2000",
-				"Link": self.folders["Program Files (x86)"]["Foobar2000"]["Foobar2000"]
+				"Link": self.folders["Program Files (x86)"]["Foobar2000"]["Foobar2000"],
+				"Commands": {
+					"Switch to playlist": '/run_main:View/Switch to playlist/{}',
+					"Play first track of playlist": '/run_main:File/Scheduler/Play track number one'
+				}
 			}
 		}
 
@@ -504,6 +508,12 @@ class Christmas():
 					# Import the link
 					social_networks_copy["Custom links"][name] = social_networks["Custom links"][name]
 
+			# Define the "Custom browsers" dictionary
+			social_networks_copy["Custom browsers"] = {
+				# Define the custom browser for WhatsApp as "Google Chrome"
+				"WhatsApp": "Google Chrome"
+			}
+
 			# If the "Input text" key is inside the parameter dictionary
 			if "Input text" in social_networks:
 				# Define the local input text as the root "Input text" key
@@ -516,6 +526,19 @@ class Christmas():
 
 				# Update the "Input text" key of the local copy dictionary
 				social_networks_copy["Input text"] = input_text
+
+			# Define the empty "Spaces" dictionary
+			social_networks_copy["Spaces"] = {}
+
+			# If the "Spaces" key is inside the parameter dictionary
+			if "Spaces" in social_networks:
+				# Update the "Spaces" key of the local copy dictionary
+				social_networks_copy["Spaces"] = social_networks["Spaces"]
+
+			# If there is only one social network
+			if len(social_networks_copy["List"]) <= 1:
+				# Do not show the "Before opening" space
+				social_networks_copy["Spaces"]["Before opening"] = False
 
 			# Define the "First separator" initially as False
 			social_networks_copy["States"]["First separator"] = False
@@ -720,11 +743,6 @@ class Christmas():
 			# Open the identity folder
 			self.System.Open(dictionary["Folder"])
 
-			# If the identity is the first one
-			if identity == keys[0]:
-				# Show a space separator
-				print()
-
 			# ---------- #
 
 			# Get the list of social networks of the digital identity and add it to the dictionary
@@ -758,6 +776,9 @@ class Christmas():
 				"YouTube"
 			]
 
+			# Define a local number
+			number = 1
+
 			# Iterate through the list of social network names
 			for social_network_name in to_update:
 				# If the social network is inside the list of social networks
@@ -770,33 +791,46 @@ class Christmas():
 						# Update the link to be the root link of the social network
 						link = self.Social_Networks.social_networks["Dictionary"][social_network_name]["Information"]["Link"]
 
+					# Define the link addon as an empty string
+					link_addon = ""
+
 					# If the current social network is "Twitter"
 					if social_network_name == "Twitter":
-						# Add the "settings profile" part
-						link += "settings/profile"
+						# Define the link addon as "settings profile"
+						link_addon = "/settings/profile"
 
 					# If the current social network is "Instagram"
 					if social_network_name == "Instagram":
-						# Add the "edit profile picture" part
-						link += "accounts/edit/"
+						# Define the link addon as "edit profile picture"
+						link_addon = "/accounts/edit/"
 
 					# If the current social network is "Spirit Fanfics"
 					if social_network_name == "Spirit Fanfics":
-						# Add the "edit avatar" part
-						link += "editar/avatar"
+						# Define the link addon as "edit avatar"
+						link_addon = "/editar/avatar"
 
 					# If the current social network is "Steam"
 					if social_network_name == "Steam":
-						# Add the "edit avatar" part
-						link += "/edit/avatar"
+						# Define the link addon as "edit avatar"
+						link_addon = "/edit/avatar"
 
 					# If the current social network is "YouTube"
 					if social_network_name == "YouTube":
 						# Replace "www" with "studio" in the link
 						link = link.replace("www", "studio")
 
-						# Add the "edit profile picture" part
-						link += "/editing/profile"
+						# Define the link addon as "edit profile picture"
+						link_addon += "/editing/profile"
+
+					# If the last character of the link is a slash
+					if link[-1] == "/":
+						# Then remove the slash
+						link = link[:-1]
+
+					# If the link addon is an empty string
+					if link_addon != "":
+						# Add the link addon to the link
+						link += link_addon
 
 					# Update the root link
 					social_networks["Custom links"][social_network_name] = link
@@ -833,8 +867,8 @@ class Christmas():
 		# Show the "Christmas step action" text in the user language
 		print(self.Language.language_texts["christmas_step_action"] + ":")
 
-		# Create a shortcut to the text about defining the Christmas theme for the computer
-		text = self.language_texts["applying_the_christmas_theme_on_the_computer"]
+		# Create a shortcut to the text that talks about applying the special Christmas theme on the computer of the user
+		text = self.language_texts["applying_the_special_christmas_theme_on_your_computer"]
 
 		# Show the text with a tab and three periods
 		print("\t" + text + "...")
@@ -853,7 +887,7 @@ class Christmas():
 		folder_text = self.Language.language_texts[text_key].lower()
 
 		# Create a shortcut to the text template about opening the folder for the current year
-		text_template = self.language_texts["opening_the_christmas_{}_folder_for_{}"]
+		text_template = self.language_texts["opening_the_christmas_{}_folder_for_the_year_of_{}"]
 
 		# If the user language is not English
 		# And the folder name is "root"
@@ -862,7 +896,7 @@ class Christmas():
 			folder_name == "root"
 		):
 			# Change the text template
-			text_template = self.language_texts["opening_the_{}_christmas_folder_of_{}"]
+			text_template = self.language_texts["opening_the_{}_christmas_folder_for_the_year_of_{}"]
 
 		# Format the text template with the folder text and the current year number
 		text = text_template.format(folder_text, self.current_year["Number"])
@@ -885,8 +919,31 @@ class Christmas():
 		# Show the "Christmas step action" text in the user language
 		print(self.Language.language_texts["christmas_step_action"] + ":")
 
+		# Define and open the music player
+		self.Define_Music_Player(music_player)
+
+	def Define_Music_Player(self, music_player):
 		# Updates the "Music player" dictionary with the value corresponding to the specified "music player" parameter
 		self.christmas["Music player"] = self.christmas["Music players"][music_player]
+
+		# Iterate through the list of command keys and commands of the music player
+		for key, command in self.christmas["Music player"]["Commands"].items():
+			# If the "{}" format string is inside the command
+			if "{}" in command:
+				# Format the command with the "Christmas" text in the user language
+				command = command.format(self.Language.language_texts["christmas, title()"])
+
+			# Update the root command
+			self.christmas["Music player"]["Commands"][key] = command
+
+		# Define the empty list of commands
+		commands = [
+			# Switch to the "Christmas" playlist in the music player
+			self.christmas["Music player"]["Commands"]["Switch to playlist"],
+
+			# Play the first track of the "Christmas" playlist in the music player
+			self.christmas["Music player"]["Commands"]["Play first track of playlist"]
+		]
 
 		# Create a shortcut to the text template about opening the music player for the user to listen to the playlist of Christmas songs
 		text_template = self.language_texts["opening_the_{}_music_player_for_you_to_listen_to_the_playlist_of_christmas_songs"]
@@ -898,7 +955,8 @@ class Christmas():
 		print("\t" + text + "...")
 
 		# Open the music player program so the user can listen to the soundtrack of the story
-		self.System.Open(self.christmas["Music player"]["Link"], verbose = False)
+		# And pass the "commands" parameter as the local list of commands
+		self.System.Open(self.christmas["Music player"]["Link"], commands = commands, verbose = True)
 
 		# If the "Testing" switch is False
 		if self.switches["Testing"] == False:
@@ -947,17 +1005,17 @@ class Christmas():
 
 	def Open_Module(self, module_title):
 		# Get the list of files from the Python "Shortcuts" folder
-		files = self.Folder.Contents(self.folders["Python"]["Shortcuts"]["White"]["root"])["File"]["List"]
+		files = self.Folder.Contents(self.folders["Python"]["Shortcuts"]["Links"]["root"])["File"]["List"]
 
 		# Iterate through the list of files
 		for file in files:
 			# Try to find the "Python.lnk" shortcut inside the file
 			if "Python.lnk" in file:
 				# If found, define the "python" variable as the current file
-				python = file
+				python_link = file
 
 		# Open the "Python.lnk" shortcut
-		self.System.Open(python, verbose = False)
+		self.System.Open(python_link, verbose = False)
 
 		# Define the local list of item types
 		item_types = [

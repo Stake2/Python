@@ -11,9 +11,9 @@
 		"en": "Starting the Christmas celebration for the year {}",
 		"pt": "Iniciando a celebração de Natal para o ano de {}"
 	},
-	"your_christmas_of_{}_is_finished_congratulations": {
-		"pt": "Seu Natal de {} está concluído, parabéns!",
-		"en": "Your Christmas of {} is finished, congratulations!"
+	"your_christmas_for_the_year_of_{}_is_finished_congratulations": {
+		"pt": "Seu Natal para o ano de {} está concluído, parabéns!",
+		"en": "Your Christmas for the year of {} is finished, congratulations!"
 	},
 	"today_is_not_the_day_of_the_first_christmas_step": {
 		"pt": "Hoje não é o dia da primeira etapa de Natal",
@@ -44,8 +44,8 @@
 		"en": "Do you want to make a pause and continue executing the Christmas steps later"
 	},
 	"come_back_when_you_want_to_continue_executing_the_christmas_steps, type: long": {
-		"pt": "Volte quando você quiser continuar executando as etapas de Natal para o {}!",
-		"en": "Come back when you want to continue executando the Christmas steps for the {}!"
+		"pt": "Volte quando você quiser continuar executando as etapas de Natal para ano de {}!",
+		"en": "Come back when you want to continue executando the Christmas steps for the year of {}!"
 	},
 	"opening_the_image_folder_of_the_digital_identity_{}": {
 		"en": "Opening the image folder of the digital identity \"{}\"",
@@ -55,17 +55,17 @@
 		"en": "Press Enter when you finish changing your profile picture [identity_name] on {social_network} to their Christmas version",
 		"pt": "Pressione Enter quando você terminar de mudar a sua foto de perfil [identity_name] no {social_network} para a sua versão de Natal"
 	},
-	"applying_the_christmas_theme_on_the_computer": {
-		"en": "Applying the special Christmas theme on the computer",
-		"pt": "Aplicando o tema especial de Natal no computador"
+	"applying_the_special_christmas_theme_on_your_computer": {
+		"en": "Applying the special Christmas theme on your computer",
+		"pt": "Aplicando o tema especial de Natal no seu computador"
 	},
-	"opening_the_christmas_{}_folder_for_{}": {
-		"en": "Opening the Christmas {} folder for {}",
-		"pt": "Abrindo a pasta de {} de Natal para {}"
+	"opening_the_christmas_{}_folder_for_the_year_of_{}": {
+		"en": "Opening the Christmas {} folder for the year of {}",
+		"pt": "Abrindo a pasta de {} de Natal para o ano de {}"
 	},
-	"opening_the_{}_christmas_folder_of_{}": {
-		"en": "Opening the {} Christmas folder of {}",
-		"pt": "Abrindo a pasta de Natal {} de {}"
+	"opening_the_{}_christmas_folder_for_the_year_of_{}": {
+		"en": "Opening the {} Christmas folder for the year of {}",
+		"pt": "Abrindo a pasta de Natal {} para o ano de {}"
 	},
 	"opening_the_{}_music_player_for_you_to_listen_to_the_playlist_of_christmas_songs": {
 		"en": "Opening the \"{}\" music player for you to listen to the playlist of Christmas songs",
